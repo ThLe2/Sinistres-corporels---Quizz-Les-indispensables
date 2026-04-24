@@ -1,0 +1,998 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quiz - Ouverture d'un dossier corporel</title>
+  <style>
+    :root {
+      --tmk-blue: #0f4c81;
+      --tmk-blue-dark: #0a3558;
+      --tmk-gold: #c8a96b;
+      --tmk-white: #ffffff;
+      --tmk-text: #1f2937;
+      --tmk-muted: #6b7280;
+      --tmk-border: #d9e2ec;
+      --tmk-success: #1f7a3e;
+      --tmk-success-bg: #eefaf1;
+      --tmk-error: #b42318;
+      --tmk-error-bg: #fef3f2;
+      --tmk-card: #f9fbfd;
+      --tmk-green: #16a34a;
+      --tmk-orange: #ea580c;
+      --tmk-red: #dc2626;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: linear-gradient(180deg, #eef3f8 0%, #f8fafc 100%);
+      color: var(--tmk-text);
+    }
+
+    .tmk-header {
+      background: var(--tmk-white);
+      border-bottom: 4px solid var(--tmk-gold);
+      text-align: center;
+      padding: 18px 15px;
+      box-shadow: 0 2px 8px rgba(15, 76, 129, 0.08);
+    }
+
+    .tmk-header img {
+      max-width: 220px;
+      width: 100%;
+      height: auto;
+    }
+
+    .page-wrap {
+      max-width: 980px;
+      margin: 32px auto;
+      padding: 0 20px;
+    }
+
+    .quiz-shell {
+      background: var(--tmk-white);
+      border-radius: 16px;
+      box-shadow: 0 10px 30px rgba(15, 76, 129, 0.10);
+      overflow: hidden;
+      border: 1px solid #e8eef5;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, var(--tmk-blue) 0%, var(--tmk-blue-dark) 100%);
+      color: white;
+      padding: 30px;
+    }
+
+    .hero h1 {
+      margin: 0 0 10px;
+      font-size: 28px;
+      line-height: 1.2;
+    }
+
+    .hero p {
+      margin: 0;
+      font-size: 16px;
+      line-height: 1.6;
+      color: rgba(255, 255, 255, 0.92);
+    }
+
+    .hero-badge {
+      display: inline-block;
+      background: rgba(255,255,255,0.12);
+      border: 1px solid rgba(255,255,255,0.18);
+      color: #fff;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      margin-bottom: 14px;
+      letter-spacing: 0.2px;
+    }
+
+    .infographic {
+      width: 100%;
+      max-width: 100%;
+      border-radius: 12px;
+      margin: 20px 0;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+
+    .content {
+      padding: 30px;
+    }
+
+    .intro {
+      background: #f1f7fc;
+      border-left: 5px solid var(--tmk-blue);
+      border-radius: 10px;
+      padding: 18px;
+      margin-bottom: 25px;
+      line-height: 1.6;
+    }
+
+    .progress-bar {
+      background: #e5e7eb;
+      border-radius: 10px;
+      height: 8px;
+      margin-bottom: 20px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      background: linear-gradient(90deg, var(--tmk-green), var(--tmk-blue));
+      height: 100%;
+      width: 0%;
+      transition: width 0.3s ease;
+      border-radius: 10px;
+    }
+
+    .progress-text {
+      text-align: center;
+      font-size: 14px;
+      color: var(--tmk-muted);
+      margin-bottom: 15px;
+    }
+
+    .question {
+      background: var(--tmk-card);
+      border: 1px solid var(--tmk-border);
+      border-radius: 14px;
+      padding: 22px;
+      margin-bottom: 20px;
+    }
+
+    .question.answered-correct {
+      border-left: 5px solid var(--tmk-success);
+    }
+
+    .question.answered-incorrect {
+      border-left: 5px solid var(--tmk-error);
+    }
+
+    .question-number {
+      display: inline-block;
+      background: var(--tmk-blue);
+      color: white;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: bold;
+      margin-bottom: 12px;
+    }
+
+    .question h3 {
+      margin: 0 0 14px;
+      font-size: 17px;
+      color: var(--tmk-blue-dark);
+      line-height: 1.5;
+    }
+
+    .options {
+      display: grid;
+      gap: 10px;
+    }
+
+    .option {
+      display: block;
+      background: #fff;
+      border: 2px solid #d7e3ef;
+      border-radius: 10px;
+      padding: 12px 14px;
+      transition: all 0.2s ease;
+      cursor: pointer;
+    }
+
+    .option:hover:not(.disabled) {
+      border-color: var(--tmk-blue);
+      background: #f8fbfe;
+    }
+
+    .option.selected {
+      border-color: var(--tmk-blue);
+      background: #e8f4fc;
+    }
+
+    .option.correct {
+      border-color: var(--tmk-success);
+      background: var(--tmk-success-bg);
+    }
+
+    .option.incorrect {
+      border-color: var(--tmk-error);
+      background: var(--tmk-error-bg);
+    }
+
+    .option.disabled {
+      cursor: default;
+      opacity: 0.7;
+    }
+
+    .option input {
+      margin-right: 10px;
+      transform: translateY(1px);
+    }
+
+    .feedback {
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 8px;
+      font-size: 14px;
+      line-height: 1.5;
+      display: none;
+    }
+
+    .feedback.show {
+      display: block;
+    }
+
+    .feedback.correct {
+      background: var(--tmk-success-bg);
+      border: 1px solid var(--tmk-success);
+      color: #166534;
+    }
+
+    .feedback.incorrect {
+      background: var(--tmk-error-bg);
+      border: 1px solid var(--tmk-error);
+      color: #991b1b;
+    }
+
+    .actions {
+      margin-top: 28px;
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      border: none;
+      border-radius: 10px;
+      padding: 14px 22px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.2s ease;
+    }
+
+    .btn-primary {
+      background: var(--tmk-blue);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background: var(--tmk-blue-dark);
+    }
+
+    .btn-primary:disabled {
+      background: #9ca3af;
+      cursor: not-allowed;
+    }
+
+    .btn-secondary {
+      background: #eef2f7;
+      color: var(--tmk-blue-dark);
+      border: 1px solid #d6e0ea;
+    }
+
+    .btn-secondary:hover {
+      background: #e4ebf3;
+    }
+
+    .results {
+      display: none;
+      margin-top: 30px;
+      background: #fcfdff;
+      border: 1px solid #dbe7f3;
+      border-radius: 14px;
+      padding: 24px;
+    }
+
+    .score-box {
+      background: linear-gradient(135deg, #eef6fc 0%, #f8fbff 100%);
+      border: 1px solid #d6e5f2;
+      border-radius: 12px;
+      padding: 24px;
+      margin-bottom: 22px;
+      text-align: center;
+    }
+
+    .score-circle {
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 16px;
+      font-size: 32px;
+      font-weight: bold;
+      color: white;
+    }
+
+    .score-circle.excellent {
+      background: linear-gradient(135deg, var(--tmk-green), #22c55e);
+    }
+
+    .score-circle.good {
+      background: linear-gradient(135deg, var(--tmk-blue), #3b82f6);
+    }
+
+    .score-circle.average {
+      background: linear-gradient(135deg, var(--tmk-orange), #f97316);
+    }
+
+    .score-circle.low {
+      background: linear-gradient(135deg, var(--tmk-red), #ef4444);
+    }
+
+    .score-box h2 {
+      margin: 0 0 8px;
+      color: var(--tmk-blue-dark);
+      font-size: 24px;
+    }
+
+    .score-box p {
+      margin: 0;
+      color: var(--tmk-muted);
+      line-height: 1.5;
+    }
+
+    .result-item {
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 16px;
+      border-left: 6px solid #cbd5e1;
+      background: white;
+      box-shadow: 0 2px 8px rgba(15, 76, 129, 0.04);
+    }
+
+    .result-item.correct {
+      border-left-color: var(--tmk-success);
+      background: var(--tmk-success-bg);
+    }
+
+    .result-item.incorrect {
+      border-left-color: var(--tmk-error);
+      background: var(--tmk-error-bg);
+    }
+
+    .result-title {
+      font-weight: bold;
+      margin-bottom: 8px;
+      color: #111827;
+    }
+
+    .result-question {
+      font-size: 15px;
+      margin-bottom: 8px;
+      color: #374151;
+    }
+
+    .answer {
+      font-weight: bold;
+      margin-bottom: 6px;
+      color: var(--tmk-success);
+    }
+
+    .user-answer {
+      font-size: 14px;
+      color: var(--tmk-error);
+      margin-bottom: 6px;
+    }
+
+    .footer-note {
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid #e5edf5;
+      color: var(--tmk-muted);
+      font-style: italic;
+      line-height: 1.5;
+    }
+
+    .tmk-footer {
+      text-align: center;
+      color: #6b7280;
+      padding: 24px 16px 36px;
+      font-size: 14px;
+    }
+
+    .category-tag {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 12px;
+      font-size: 11px;
+      font-weight: bold;
+      margin-bottom: 10px;
+    }
+
+    .category-tag.green {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .category-tag.orange {
+      background: #ffedd5;
+      color: #9a3412;
+    }
+
+    .category-tag.blue {
+      background: #dbeafe;
+      color: #1e40af;
+    }
+
+    .category-tag.purple {
+      background: #f3e8ff;
+      color: #6b21a8;
+    }
+
+    @media (max-width: 700px) {
+      .hero {
+        padding: 24px 20px;
+      }
+
+      .content {
+        padding: 20px;
+      }
+
+      .hero h1 {
+        font-size: 22px;
+      }
+
+      .question h3 {
+        font-size: 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="tmk-header">
+    <img src="assets/logo.png" alt="TMK Performances">
+  </div>
+
+  <div class="page-wrap">
+    <div class="quiz-shell">
+      <div class="hero">
+        <div class="hero-badge">Parcours @learning • Gestion des sinistres corporels</div>
+        <h1>Quiz - Ouverture d'un dossier corporel</h1>
+        <p>
+          <strong>Les 7 éléments indispensables à réunir</strong><br>
+          Testez vos connaissances sur les informations clés à collecter dès l'ouverture d'un dossier de sinistre corporel.
+        </p>
+      </div>
+
+      <div class="content">
+
+        <div class="intro">
+          Ce quiz comporte <strong>20 questions</strong> portant sur les 7 éléments indispensables à réunir dès l'ouverture d'un dossier corporel.
+          Répondez à chaque question puis cliquez sur <strong>« Valider mes réponses »</strong> pour obtenir votre score et les corrections détaillées.
+        </div>
+
+        <div class="progress-text">Question <span id="answeredCount">0</span> / 20 répondues</div>
+        <div class="progress-bar">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+
+        <form id="quizForm">
+
+          <!-- Question 1 -->
+          <div class="question" data-question="q1">
+            <span class="question-number">Question 1</span>
+            <span class="category-tag blue">Circonstances</span>
+            <h3>Pourquoi les circonstances de l'accident sont-elles indispensables dès l'ouverture du dossier ?</h3>
+            <div class="options">
+              <label class="option"><input type="radio" name="q1" value="a"> Uniquement pour établir un constat administratif</label>
+              <label class="option"><input type="radio" name="q1" value="b"> Pour déterminer la responsabilité, le contexte et les mécanismes d'indemnisation applicables</label>
+              <label class="option"><input type="radio" name="q1" value="c"> Pour calculer la prime d'assurance à venir</label>
+            </div>
+            <div class="feedback"></div>
+          </div>
+
+          <!-- Question 2 -->
+          <div class="question" data-question="q2">
+            <span class="question-number">Question 2</span>
+            <span class="category-tag blue">Circonstances</span>
+            <h3>Dans quels documents officiels sont consignées les circonstances d'un accident de la route ?</h3>
+            <div class="options">
+              <label class="option"><input type="radio" name="q2" value="a"> Le certificat médical initial et l'ordonnance du médecin</label>
+              <label class="option"><input type="radio" name="q2" value="b"> Le procès-verbal de police/gendarmerie ou le constat amiable</label>
+              <label class="option"><input type="radio" name="q2" value="c"> La déclaration fiscale et la facture du garagiste</label>
+            </div>
+            <div class="feedback"></div>
+          </div>
+
+          <!-- Question 3 -->
+          <div class="question" data-question="q3">
+            <span class="question-number">Question 3</span>
+            <span class="category-tag blue">Circonstances</span>
+            <h3>Selon la loi Badinter, que se passe-t-il si les circonstances de l'accident restent indéterminées ?</h3>
+            <div class="options">
+              <label class="option"><input type="radio" name="q3" value="a"> La victime n'a droit à aucune indemnisation</label>
+              <label class="option"><input type="radio" name="q3" value="b"> La victime a droit à une réparation intégrale, sauf faute inexcusable de sa part</label>
+              <label class="option"><input type="radio" name="q3" value="c"> L'indemnisation est automatiquement réduite de moitié</label>
+            </div>
+            <div class="feedback"></div>
+          </div>
+
+          <!-- Question 4 -->
+          <div class="question" data-question="q4">
+            <span class="question-number">Question 4</span>
+            <span class="category-tag green">Identité des parties</span>
+            <h3>Pourquoi l'identification précise des personnes impliquées est-elle cruciale ?</h3>
+            <div class="options">
+              <label class="option"><input type="radio" name="q4" value="a"> Pour établir la responsabilité et permettre à l'assureur ou au FGAO d'intervenir</label>
+              <label class="option"><input type="radio" name="q4" value="b"> Uniquement pour envoyer les courriers recommandés</label>
+              <label class="option"><input type="radio" name="q4" value="c"> Pour respecter le RGPD et rien d'autre</label>
+            </div>
+            <div class="feedback"></div>
+          </div>
+
+          <!-- Question 5 -->
+          <div class="question" data-question="q5">
+            <span class="question-number">Question 5</span>
+            <span class="category-tag green">Identité des parties</span>
+            <h3>Que prévoit l'article L.211-10 du Code des assurances concernant l'information des victimes ?</h3>
+            <div class="options">
+              <label class="option"><input type="radio" name="q5" value="a"> L'assureur doit informer les victimes de leurs droits dès qu'il a connaissance de l'accident</label>
+              <label class="option"><input type="radio" name="q5" value="b"> L'assureur doit attendre la demande écrite de la victime avant toute information</label>
+              <label class="option"><input type="radio" name="q5" value="c"> L'assureur n'a aucune obligation d'information envers la victime</label>
+            </div>
+            <div class="feedback"></div>
+          </div>
+
+          <!-- Question 6 -->
+          <div class="question" data-question="q6">
+            <span class="question-number">Question 6</span>
+            <span class="category-tag green">Identité des parties</span>
+            <h3>Que doit obligatoirement mentionner le constat amiable ou le PV concernant les parties ?</h3>
+            <div class="options">
+              <label class="option"><input type="radio" name="q6" value="a"> Uniquement les noms et prénoms</label>
+              <label class="option"><input type="radio" name="q6" value="b"> Noms, adresses, numéros d'immatriculation et coordonnées des assureurs</label>
+              <label class="option"><input type="radio" name="q6" value="c"> Les revenus et la situation familiale de chaque partie</label>
+            </div>
+            <div class="feedback"></div>
+          </div>
+
+          <!-- Question 7 -->
+          <div class="question" data-question="q7">
+            <span class="question-number">Question 7</span>
+            <span class="category-tag orange">Qualité de la victime</span>
+            <h3>Qu'est-ce qu'une victime par ricochet ?</h3>
+            <div class="options">
+              <label class="option"><input type="radio" name="q7" value="a"> Une personne qui a été blessée par plusieurs véhicules successivement</label>
+              <label class="option"><input type="radio" name="q7" value="b"> Un proche qui subit un préjudice moral ou économique du fait des blessures ou du décès de la victime directe</label>
+              <label class="option"><input type="radio" name="q7" value="c"> Un témoin qui n'a pas été touché physiquement</label>
+            </div>
+            <div class="feedback"></div>
+          </div>
+
+          <!-- Question 8 -->
+          <div class="question" data-question="q8">
+            <span class="question-number">Question 8</span>
+            <span class="category-tag orange">Qualité de la victime</span>
+            <h3>Que doit prouver une victime par ricochet pour obtenir réparation ?</h3>
+            <div class="options">
+              <label class="option"><input type="radio" name="q8" value="a"> Un lien d'affection réel ainsi qu'un préjudice direct et certain</label>
+              <label class="option"><input type="radio" name="q8" value="b"> Un lien de parenté au premier degré uniquement</label>
+              <label class="option"><input type="radio" name="q8" value="c"> Rien, l'indemnisation est automatique pour tous les proches</label>
+            </div>
+            <div class="feedback"></div>
+          </div>
+
+          <!-- Question 9 -->
+          <div class="question" data-question="q9">
+            <span class="question-number">Question 9</span>
+            <span class="category-tag orange">Qualité de la victime</span>
+            <h3>En cas de décès de la victime directe, qui peut demander réparation pour préjudice d'affection ?</h3>
+            <div class="options">
+              <label class="option"><input type="radio" name="q9" value="a"> Uniquement le conjoint survivant</label>
+              <label class="option"><input type="radio" name="q9" value="b"> Le conjoint et les enfants, qui peuvent aussi invoquer des pertes financières</label>
+              <label class="option"><input type="radio" name="q9" value="c"> Seulement les héritiers légaux majeurs</label>
+            </div>
+            <div class="feedback"></div>
+          </div>
+
+          <!-- Question 10 -->
+          <div class="question" data-question="q10">
+            <span class="question-number">Question 10</span>
+            <span class="category-tag purple">Nature des blessures</span>
+            <h3>Pourquoi la description précise des blessures est-elle indispensable dès l'ouverture du dossier ?</h3>
+            <div class="options">
+              <label class="option"><input type="radio" name="q10" value="a"> Pour établir le lien de causalité avec l'accident et quantifier les préjudices</label>
+              <label class="option"><input type="radio" name="q10" value="b"> Uniquement pour la facturation hospitalière</label>
+              <label class="option"><input type="radio" name="q10" value="c"> Pour déterminer la durée du congé maladie</label>
+            </div>
+            <div class="feedback"></div>
+          </div>
+
+          <!-- Question 11 -->
+          <div class="question" data-question="q11">
+            <span class="question-number">Question 11</span>
+            <span class="category-tag purple">Nature des blessures</span>
+            <h3>Les blessures à documenter dans le dossier concernent :</h3>
+            <div class="options">
+              <label class="option"><input type="radio" name="q11" value="a"> Uniquement les blessures physiques visibles</label>
+              <label class="option"><input type="radio" name="q11" value="b"> À la fois les blessures physiques et psychologiques (ex : stress post-traumatique)</label>
+              <label class="option"><input type="radio" name="q11" value="c"> Uniquement les fractures et hospitalisations</label>
+            </div>
+            <div class="feedback"></div>
+          </div>
+
+          <!-- Question 12 -->
+          <div class="question" data-question="q12">
+            <span class="question-number">Question 12</span>
+            <span class="category-tag blue">Certificat médical initial</span>
+            <h3>Que signifie l'acronyme CMI dans un dossier corporel ?</h3>
+            <div class="options">
+              <label class="option"><input type="radio" name="q12" value="a"> Commission Médicale Indépendante</label>
+              <label class="option"><input type="radio" name="q12" value="b"> Certificat Médical Initial</label>
+              <label class="option"><input type="radio" name="q12" value="c"> Constat Médical d'Invalidité</label>
+            </div>
+            <div class="feedback"></div>
+          </div>
+
+          <!-- Question 13 -->
+          <div class="question" data-question="q13">
+            <span class="question-number">Question 13</span>
+            <span class="category-tag blue">Certificat médical initial</span>
+            <h3>Quel est le rôle essentiel du Certificat Médical Initial (CMI) ?</h3>
+            <div class="options">
+              <label class="option"><input type="radio" name="q13" value="a"> Il fixe l'état de santé de la victime immédiatement après l'accident et établit le lien entre les lésions et l'événement</label>
+              <label class="option"><input type="radio" name="q13" value="b"> Il détermine le montant final de l'indemnisation</label>
+              <label class="option"><input type="radio" name="q13" value="c"> Il remplace l'expertise médicale définitive</label>
+            </div>
+            <div class="feedback"></div>
+          </div>
+
+          <!-- Question 14 -->
+          <div class="question" data-question="q14">
+            <span class="question-number">Question 14</span>
+            <span class="category-tag blue">Certificat médical initial</span>
+            <h3>Que signifie l'ITT mentionnée dans un CMI ?</h3>
+            <div class="options">
+              <label class="option"><input type="radio" name="q14" value="a"> Indemnité Totale de Travail</label>
+              <label class="option"><input type="radio" name="q14" value="b"> Incapacité Temporaire Totale</label>
+              <label class="option"><input type="radio" name="q14" value="c"> Invalidité Toujours Tolérée</label>
+            </div>
+            <div class="feedback"></div>
+          </div>
+
+          <!-- Question 15 -->
+          <div class="question" data-question="q15">
+            <span class="question-number">Question 15</span>
+            <span class="category-tag blue">Certificat médical initial</span>
+            <h3>Quelle est la conséquence d'un CMI incomplet ou absent ?</h3>
+            <div class="options">
+              <label class="option"><input type="radio" name="q15" value="a"> Aucune, le dossier se règle sans difficulté</label>
+              <label class="option"><input type="radio" name="q15" value="b"> Il peut affaiblir le dossier et entraîner une sous-évaluation des préjudices, voire une contestation de l'origine des blessures</label>
+              <label class="option"><input type="radio" name="q15" value="c"> Il entraîne automatiquement le rejet du dossier</label>
+            </div>
+            <div class="feedback"></div>
+          </div>
+
+          <!-- Question 16 -->
+          <div class="question" data-question="q16">
+            <span class="question-number">Question 16</span>
+            <span class="category-tag green">Garanties du contrat</span>
+            <h3>Pourquoi est-il indispensable de vérifier les garanties du contrat dès l'ouverture du dossier ?</h3>
+            <div class="options">
+              <label class="option"><input type="radio" name="q16" value="a"> Pour savoir combien l'assuré paiera à la prochaine échéance</label>
+              <label class="option"><input type="radio" name="q16" value="b"> Pour déterminer l'étendue de la couverture et les modalités d'indemnisation</label>
+              <label class="option"><input type="radio" name="q16" value="c"> Uniquement pour des raisons statistiques internes</label>
+            </div>
+            <div class="feedback"></div>
+          </div>
+
+          <!-- Question 17 -->
+          <div class="question" data-question="q17">
+            <span class="question-number">Question 17</span>
+            <span class="category-tag green">Garanties du contrat</span>
+            <h3>Qui intervient lorsque le responsable d'un accident corporel n'est pas identifié ou n'est pas assuré ?</h3>
+            <div class="options">
+              <label class="option"><input type="radio" name="q17" value="a"> La Sécurité sociale uniquement</label>
+              <label class="option"><input type="radio" name="q17" value="b"> Le Fonds de Garantie des Assurances Obligatoires de dommages (FGAO)</label>
+              <label class="option"><input type="radio" name="q17" value="c"> Aucun organisme, la victime supporte seule les conséquences</label>
+            </div>
+            <div class="feedback"></div>
+          </div>
+
+          <!-- Question 18 -->
+          <div class="question" data-question="q18">
+            <span class="question-number">Question 18</span>
+            <span class="category-tag purple">Responsabilité présumée</span>
+            <h3>Quelle est la principale conséquence de la responsabilité présumée en matière d'accident de la circulation ?</h3>
+            <div class="options">
+              <label class="option"><input type="radio" name="q18" value="a"> Elle permet une indemnisation rapide sans avoir à prouver la faute du responsable</label>
+              <label class="option"><input type="radio" name="q18" value="b"> Elle retarde toujours le règlement du dossier</label>
+              <label class="option"><input type="radio" name="q18" value="c"> Elle impose à la victime de saisir systématiquement un tribunal</label>
+            </div>
+            <div class="feedback"></div>
+          </div>
+
+          <!-- Question 19 -->
+          <div class="question" data-question="q19">
+            <span class="question-number">Question 19</span>
+            <span class="category-tag purple">Responsabilité présumée</span>
+            <h3>Selon l'article 3 de la loi Badinter, dans quel cas la présomption de responsabilité du conducteur d'un VTM est-elle écartée ?</h3>
+            <div class="options">
+              <label class="option"><input type="radio" name="q19" value="a"> En cas de faute inexcusable de la victime, cause exclusive de l'accident</label>
+              <label class="option"><input type="radio" name="q19" value="b"> En cas de simple imprudence de la victime</label>
+              <label class="option"><input type="radio" name="q19" value="c"> Jamais, la responsabilité est toujours automatique</label>
+            </div>
+            <div class="feedback"></div>
+          </div>
+
+          <!-- Question 20 -->
+          <div class="question" data-question="q20">
+            <span class="question-number">Question 20</span>
+            <span class="category-tag purple">Responsabilité présumée</span>
+            <h3>Sur quel article du Code civil repose la responsabilité du fait des choses (ex : gardien d'un véhicule ou d'un animal) ?</h3>
+            <div class="options">
+              <label class="option"><input type="radio" name="q20" value="a"> L'article 1240 du Code civil</label>
+              <label class="option"><input type="radio" name="q20" value="b"> L'article 1242 du Code civil</label>
+              <label class="option"><input type="radio" name="q20" value="c"> L'article 1382 du Code civil</label>
+            </div>
+            <div class="feedback"></div>
+          </div>
+
+          <div class="actions">
+            <button type="button" class="btn-primary" id="submitBtn" onclick="corrigerQuiz()">Valider mes réponses</button>
+            <button type="button" class="btn-secondary" onclick="reinitialiserQuiz()">Recommencer</button>
+          </div>
+        </form>
+
+        <div id="results" class="results"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tmk-footer">
+    © <span id="year"></span> TMK Performances
+  </div>
+
+  <script>
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    const reponsesCorrectes = {
+      q1: "b",
+      q2: "b",
+      q3: "b",
+      q4: "a",
+      q5: "a",
+      q6: "b",
+      q7: "b",
+      q8: "a",
+      q9: "b",
+      q10: "a",
+      q11: "b",
+      q12: "b",
+      q13: "a",
+      q14: "b",
+      q15: "b",
+      q16: "b",
+      q17: "b",
+      q18: "a",
+      q19: "a",
+      q20: "b"
+    };
+
+    const corrections = {
+      q1: {
+        bonne: "Pour déterminer la responsabilité, le contexte et les mécanismes d'indemnisation applicables.",
+        explication: "Les circonstances conditionnent le droit à indemnisation et le choix du régime juridique à appliquer."
+      },
+      q2: {
+        bonne: "Le procès-verbal de police/gendarmerie ou le constat amiable.",
+        explication: "Ces deux documents consignent la date, l'heure, le lieu, les véhicules impliqués, les témoignages et les conditions de l'accident."
+      },
+      q3: {
+        bonne: "La victime a droit à une réparation intégrale, sauf faute inexcusable de sa part.",
+        explication: "La loi Badinter du 5 juillet 1985 pose ce principe protecteur en cas de circonstances indéterminées."
+      },
+      q4: {
+        bonne: "Pour établir la responsabilité et permettre à l'assureur ou au FGAO d'intervenir.",
+        explication: "Sans identification des parties (victime, responsable, témoins), la mise en œuvre des garanties est impossible."
+      },
+      q5: {
+        bonne: "L'assureur doit informer les victimes de leurs droits dès qu'il a connaissance de l'accident.",
+        explication: "L'article L.211-10 du Code des assurances impose cette obligation d'information proactive à l'assureur."
+      },
+      q6: {
+        bonne: "Noms, adresses, numéros d'immatriculation et coordonnées des assureurs.",
+        explication: "Ces éléments sont indispensables pour identifier précisément les parties et activer les garanties concernées."
+      },
+      q7: {
+        bonne: "Un proche qui subit un préjudice moral ou économique du fait des blessures ou du décès de la victime directe.",
+        explication: "La victime par ricochet (conjoint, enfant, proche) subit un préjudice indirect mais réel, distinct de celui de la victime directe."
+      },
+      q8: {
+        bonne: "Un lien d'affection réel ainsi qu'un préjudice direct et certain.",
+        explication: "La Cour de cassation exige ces deux conditions cumulatives pour reconnaître le droit à réparation d'une victime par ricochet."
+      },
+      q9: {
+        bonne: "Le conjoint et les enfants, qui peuvent aussi invoquer des pertes financières.",
+        explication: "Les proches peuvent cumuler préjudice d'affection (moral) et préjudice économique (pertes de revenus du défunt)."
+      },
+      q10: {
+        bonne: "Pour établir le lien de causalité avec l'accident et quantifier les préjudices.",
+        explication: "Sans description précise des blessures, il est impossible de prouver le lien avec l'accident ni de chiffrer l'indemnisation."
+      },
+      q11: {
+        bonne: "À la fois les blessures physiques et psychologiques (ex : stress post-traumatique).",
+        explication: "Les séquelles psychologiques (ESPT, anxiété, dépression) sont des préjudices indemnisables à part entière."
+      },
+      q12: {
+        bonne: "Certificat Médical Initial.",
+        explication: "Le CMI est un document médico-légal obligatoire qui décrit les lésions constatées immédiatement après l'accident."
+      },
+      q13: {
+        bonne: "Il fixe l'état de santé de la victime immédiatement après l'accident et établit le lien entre les lésions et l'événement.",
+        explication: "Le CMI est la pièce maîtresse du dossier : il constitue la preuve médico-légale de départ."
+      },
+      q14: {
+        bonne: "Incapacité Temporaire Totale.",
+        explication: "L'ITT correspond à la période pendant laquelle la victime est totalement empêchée d'exercer une activité, y compris personnelle."
+      },
+      q15: {
+        bonne: "Il peut affaiblir le dossier et entraîner une sous-évaluation des préjudices, voire une contestation de l'origine des blessures.",
+        explication: "L'absence de CMI donne un argument à l'assureur pour contester le lien de causalité entre les blessures et l'accident."
+      },
+      q16: {
+        bonne: "Pour déterminer l'étendue de la couverture et les modalités d'indemnisation.",
+        explication: "Les garanties souscrites (RC, garantie conducteur, GAV…) conditionnent la nature et le montant de la prise en charge."
+      },
+      q17: {
+        bonne: "Le Fonds de Garantie des Assurances Obligatoires de dommages (FGAO).",
+        explication: "Le FGAO intervient en subsidiarité quand le responsable n'est pas identifié ou quand aucun assureur ne peut prendre en charge."
+      },
+      q18: {
+        bonne: "Elle permet une indemnisation rapide sans avoir à prouver la faute du responsable.",
+        explication: "C'est tout l'apport de la loi Badinter : dispenser la victime de la preuve de la faute, au profit d'une indemnisation rapide."
+      },
+      q19: {
+        bonne: "En cas de faute inexcusable de la victime, cause exclusive de l'accident.",
+        explication: "Seule une faute inexcusable, cause exclusive, peut écarter la présomption de responsabilité du conducteur d'un VTM."
+      },
+      q20: {
+        bonne: "L'article 1242 du Code civil.",
+        explication: "L'article 1242 (anciennement 1384) du Code civil fonde la responsabilité du gardien d'une chose ou d'un animal."
+      }
+    };
+
+    // Mettre à jour la barre de progression
+    function updateProgress() {
+      let answered = 0;
+      const total = Object.keys(reponsesCorrectes).length;
+      
+      for (let q in reponsesCorrectes) {
+        if (document.querySelector(`input[name="${q}"]:checked`)) {
+          answered++;
+        }
+      }
+      
+      document.getElementById('answeredCount').textContent = answered;
+      document.getElementById('progressFill').style.width = `${(answered / total) * 100}%`;
+    }
+
+    // Écouter les changements sur les boutons radio
+    document.querySelectorAll('input[type="radio"]').forEach(radio => {
+      radio.addEventListener('change', updateProgress);
+    });
+
+    function corrigerQuiz() {
+      let score = 0;
+      const total = Object.keys(reponsesCorrectes).length;
+      let html = "";
+
+      for (let question in reponsesCorrectes) {
+        const questionDiv = document.querySelector(`[data-question="${question}"]`);
+        const reponseUtilisateur = document.querySelector(`input[name="${question}"]:checked`);
+        const estCorrect = reponseUtilisateur && reponseUtilisateur.value === reponsesCorrectes[question];
+        const feedback = questionDiv.querySelector('.feedback');
+
+        if (estCorrect) {
+          score++;
+          questionDiv.classList.add('answered-correct');
+          feedback.className = 'feedback show correct';
+          feedback.innerHTML = `<strong>✓ Correct !</strong> ${corrections[question].explication}`;
+        } else {
+          questionDiv.classList.add('answered-incorrect');
+          feedback.className = 'feedback show incorrect';
+          feedback.innerHTML = `<strong>✗ Incorrect.</strong> La bonne réponse était : ${corrections[question].bonne}<br>${corrections[question].explication}`;
+        }
+
+        // Désactiver les options
+        questionDiv.querySelectorAll('.option').forEach(opt => {
+          opt.classList.add('disabled');
+          const input = opt.querySelector('input');
+          if (input.value === reponsesCorrectes[question]) {
+            opt.classList.add('correct');
+          } else if (reponseUtilisateur && input.value === reponseUtilisateur.value && !estCorrect) {
+            opt.classList.add('incorrect');
+          }
+        });
+
+        // Ajouter au résumé
+        const questionText = questionDiv.querySelector('h3').textContent;
+        html += `
+          <div class="result-item ${estCorrect ? 'correct' : 'incorrect'}">
+            <div class="result-title">${question.toUpperCase()} — ${estCorrect ? '✓ Correct' : '✗ Incorrect'}</div>
+            <div class="result-question">${questionText}</div>
+            <div class="answer">Bonne réponse : ${corrections[question].bonne}</div>
+            ${!estCorrect && reponseUtilisateur ? `<div class="user-answer">Votre réponse : ${reponseUtilisateur.parentElement.textContent.trim()}</div>` : ''}
+          </div>
+        `;
+      }
+
+      const pourcentage = Math.round((score / total) * 100);
+
+      let appreciation = "";
+      let scoreClass = "";
+      if (pourcentage >= 85) {
+        appreciation = "Excellent travail ! Vous maîtrisez parfaitement les éléments clés à réunir dès l'ouverture d'un dossier corporel. Votre rigueur sera un véritable atout dans la gestion de vos sinistres.";
+        scoreClass = "excellent";
+      } else if (pourcentage >= 70) {
+        appreciation = "Bon niveau, bravo ! Vous avez acquis les bons réflexes professionnels. Quelques notions méritent encore d'être consolidées pour gagner en aisance — vous y êtes presque.";
+        scoreClass = "good";
+      } else if (pourcentage >= 50) {
+        appreciation = "Vous avez des bases solides sur lesquelles construire. Revoir les points manqués vous permettra de franchir un cap : chaque dossier est une occasion de progresser, et vous êtes sur la bonne voie.";
+        scoreClass = "average";
+      } else {
+        appreciation = "Pas d'inquiétude, ce quiz est avant tout un outil d'apprentissage. Il met en lumière les notions à approfondir — c'est précisément l'objectif de la formation. Reprenez tranquillement les corrections, et n'hésitez pas à refaire le quiz : la progression est au rendez-vous quand on persévère.";
+        scoreClass = "low";
+      }
+
+      document.getElementById("results").innerHTML = `
+        <div class="score-box">
+          <div class="score-circle ${scoreClass}">${score}/${total}</div>
+          <h2>Votre score : ${pourcentage}%</h2>
+          <p>${appreciation}</p>
+        </div>
+        ${html}
+        <div class="footer-note">
+          Ce quiz permet d'évaluer vos connaissances sur les 7 éléments indispensables à réunir à l'ouverture d'un dossier corporel.
+          Prenez le temps de relire les corrections pour consolider vos acquis.
+        </div>
+      `;
+
+      document.getElementById("results").style.display = "block";
+      document.getElementById("submitBtn").disabled = true;
+
+      window.scrollTo({
+        top: document.getElementById("results").offsetTop - 20,
+        behavior: "smooth"
+      });
+    }
+
+    function reinitialiserQuiz() {
+      document.getElementById("quizForm").reset();
+      document.getElementById("results").style.display = "none";
+      document.getElementById("results").innerHTML = "";
+      document.getElementById("submitBtn").disabled = false;
+      
+      // Réinitialiser les styles
+      document.querySelectorAll('.question').forEach(q => {
+        q.classList.remove('answered-correct', 'answered-incorrect');
+      });
+      document.querySelectorAll('.option').forEach(opt => {
+        opt.classList.remove('disabled', 'correct', 'incorrect', 'selected');
+      });
+      document.querySelectorAll('.feedback').forEach(f => {
+        f.className = 'feedback';
+        f.innerHTML = '';
+      });
+      
+      updateProgress();
+      
+      window.scrollTo({
+        top: 0,
+        behavior: "smooth"
+      });
+    }
+  </script>
+</body>
+</html>
